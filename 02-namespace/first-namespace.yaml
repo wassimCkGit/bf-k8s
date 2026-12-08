@@ -1,0 +1,7 @@
+#Kubctl 
+apiVersion: v1
+kind: Namespace
+metadata: 
+  name: custom
+  labels:
+    app: all
