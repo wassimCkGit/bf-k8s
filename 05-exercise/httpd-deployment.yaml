@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpd
+  namespace: custom
+  labels:
+    app: httpd
+    type: deployment
+    env: test
+spec:
+  replicas: 5
+  
+  minReadySeconds: 15
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 2
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: httpd
+      type: deployment
+  template:
+    metadata:
+      labels:
+        app: httpd
+        type: deployment
+    spec:
+      containers:
+        - name: httpd
+          image: httpd:2.4
+          ports:
+            - containerPort: 80

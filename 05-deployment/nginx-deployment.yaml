@@ -1,0 +1,29 @@
+apiVersion: apps/v1 # es app/v1 para deployment y para statefulset, cronjob, daemonset, replicaset, etc.
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: custom
+  labels:
+    app: nginx
+    type: deployment
+    env: test
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: nginx
+      env: test
+  template:
+    metadata:
+      name: nginx-pod
+      namespace: custom
+      labels:
+        app: nginx
+        env: test
+        value: test
+    spec:
+      containers:
+        - name: nginx-container
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
