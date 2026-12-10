@@ -1,0 +1,32 @@
+#no forma parte de mi proyecto, es un ejemplo de como crear un volumen persistente en kubernetes, en este caso usando nfs.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nfs-pv
+  namespace: custom
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions: [nfsvers=4.2]
+  nfs:
+    server: 000.00.0.0
+    path: /
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+spec:
+  accessModes:
+    - ReadWriteMany
+  volumeNames: nfs-pv
+  resources:
+    requests:
+      storage: 1Gi
+
+    

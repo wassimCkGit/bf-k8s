@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: custom
+spec:
+  storageClassName: manual
+  #pvName: postgres-pv #no hace falta ya que se enlaza automaticamente con el PV que tenga el mismo storageClassName
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
