@@ -4,6 +4,13 @@ kind: Cluster
 name: multi-node-cluster
 nodes:
   - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8081
+        listenAddress: "127.0.0.1"
+      - containerPort: 32432
+        hostPort: 35432
+        listenAddress: "127.0.0.1"
   - role: worker
   - role: worker
 
