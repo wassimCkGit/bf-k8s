@@ -1,0 +1,48 @@
+# Environnement de PROD : images autonomes (aucun code monté), un seul
+# port publié (nginx), la base et l'API restent sur le réseau interne.
+#
+#   DB_PASSWORD=un-vrai-mot-de-passe docker compose -f docker-compose.prod.yml up --build -d
+#
+#   Application : http://localhost:8080
+name: exo-docker-prod
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:-app}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-app}
+      DB_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-app}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

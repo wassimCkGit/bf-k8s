@@ -1,0 +1,69 @@
+# Environnement de DEV : code monté en volume, rechargement à chaud,
+# ports exposés pour déboguer.
+#
+#   docker compose -f docker-compose.dev.yml up --build
+#
+#   Front : http://localhost:4200
+#   API   : http://localhost:3000/api/health
+#   DB    : localhost:5432 (postgres / postgres)
+name: exo-docker-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: app
+      # Le watcher TypeScript ne recoit pas les evenements de fichiers a
+      # travers un volume monte (Windows/macOS) : on passe en polling.
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./backend:/app
+      # Garde les node_modules de l'image (ceux de l'hôte ne sont pas
+      # forcément compatibles avec Linux).
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    environment:
+      # Cible du proxy /api du serveur de dev (voir proxy.conf.js).
+      API_URL: http://backend:3000
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

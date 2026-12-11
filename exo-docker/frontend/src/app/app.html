@@ -1,0 +1,49 @@
+<main>
+  <header>
+    <h1>Exo Docker</h1>
+    <p class="stack">Angular · NestJS · PostgreSQL</p>
+  </header>
+
+  <section class="status" aria-live="polite">
+    @if (health(); as h) {
+      <span class="badge ok">API : {{ h.status }}</span>
+      <span class="badge ok">Base de données : {{ h.database }}</span>
+      <span class="badge">Environnement : {{ h.environment }}</span>
+    } @else {
+      <span class="badge ko">API injoignable</span>
+    }
+    <button type="button" class="link" (click)="refresh()">Rafraîchir</button>
+  </section>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <form (submit)="add(title); $event.preventDefault()">
+    <label for="title">Nouvelle tâche</label>
+    <div class="row">
+      <input id="title" #title type="text" maxlength="200" placeholder="Écrire un Dockerfile…" autocomplete="off" />
+      <button type="submit">Ajouter</button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <p class="muted">Chargement…</p>
+  } @else if (!error() && tasks().length === 0) {
+    <p class="muted">Aucune tâche pour l'instant. Ajoutez-en une : elle sera enregistrée dans PostgreSQL.</p>
+  }
+
+  <ul>
+    @for (task of tasks(); track task.id) {
+      <li>
+        <label [class.done]="task.done">
+          <input type="checkbox" [checked]="task.done" (change)="toggle(task)" />
+          <span>{{ task.title }}</span>
+        </label>
+        <button type="button" class="link" (click)="remove(task)" [attr.aria-label]="'Supprimer ' + task.title">
+          Supprimer
+        </button>
+      </li>
+    }
+  </ul>
+</main>

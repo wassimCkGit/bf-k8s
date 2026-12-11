@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: custom
+  labels:
+    app: nginx
+    type: deployment
+    env: test
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+      env: test
+  template:
+    metadata:
+      labels:
+        app: nginx
+        env: test
+        value: test
+    spec:
+      containers:
+        - name: nginx-container
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          resources:          # <- antes "resource"
+            requests:         # <- antes "request"
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+  namespace: custom
+  labels:
+    app: nginx
+    type: service
+    env: test
+spec:
+  selector:
+    app: nginx
+    env: test
+  type: NodePort
+  ports:
+    - name: http
+      port: 8081
+      nodePort: 30080
+      targetPort: 80
+      protocol: TCP
+---
+apiVersion: autoscaling/v2      # <- antes v1
+kind: HorizontalPodAutoscaler
+metadata:
+  name: nginx-hpa
+  namespace: custom             # <- añadido
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: nginx-deployment
+  minReplicas: 3
+  maxReplicas: 10               # <- antes "maxRefplicas"
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 60

@@ -1,0 +1,16 @@
+# Dépendances et builds
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.angular/
+
+# Variables d'environnement (jamais dans git)
+.env
+.env.*
+
+# Éditeurs / système
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,17 @@
+services:
+  nfs-server:
+    image: itsthenetwork/nfs-server-alpine:latest
+    container_name: nfs-server
+    privileged: true
+    restart: unless-stopped
+    environment:
+      SHARED_DIRECTORY: /nfsshare
+    volumes:
+      - ../nfs-data:/nfsshare
+    networks:
+      kind:
+        ipv4_address: 172.19.0.100
+
+networks:
+  kind:
+    external: true
